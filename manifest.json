@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "5-Second Delay",
+  "version": "1.0",
+  "description": "Delays page loads by 5 seconds.",
+  "permissions": ["webNavigation"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
