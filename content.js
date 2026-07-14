@@ -1,7 +1,7 @@
 let isDelaying = false;
 
 function triggerDelay() {
-  // Prevent multiple overlays if triggered rapidly
+  // Prevent duplicate overlays if triggered multiple times quickly
   if (isDelaying) return;
   isDelaying = true;
 
@@ -9,7 +9,7 @@ function triggerDelay() {
   const overlay = document.createElement('div');
   overlay.id = 'five-second-delay-overlay';
   
-  // Style the overlay to cover everything
+  // Style the overlay
   Object.assign(overlay.style, {
     position: 'fixed',
     top: '0',
@@ -17,13 +17,14 @@ function triggerDelay() {
     width: '100vw',
     height: '100vh',
     backgroundColor: '#ffffff',
-    zIndex: '2147483647', // Maximum possible z-index to stay on top
+    zIndex: '2147483647', // Stay on top of everything
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
     fontFamily: 'sans-serif',
-    color: '#333'
+    color: '#333',
+    userSelect: 'none'
   });
 
   const message = document.createElement('h1');
@@ -33,14 +34,13 @@ function triggerDelay() {
   const countdownText = document.createElement('h2');
   overlay.appendChild(countdownText);
 
-  // Hide the scrollbar so the user can't scroll while waiting
+  // Disable scrolling
   const originalOverflow = document.documentElement.style.overflow;
   document.documentElement.style.overflow = 'hidden';
 
-  // Attach the overlay to the HTML document
   document.documentElement.appendChild(overlay);
 
-  // 5-second countdown timer
+  // 5-second countdown
   let timeLeft = 5;
   countdownText.innerText = timeLeft;
 
@@ -50,19 +50,27 @@ function triggerDelay() {
       countdownText.innerText = timeLeft;
     } else {
       clearInterval(interval);
-      overlay.remove(); // Remove the white screen
+      overlay.remove();
       document.documentElement.style.overflow = originalOverflow; // Restore scrolling
       isDelaying = false;
     }
   }, 1000);
 }
 
-// 1. Trigger the delay immediately when a new page loads
+// 1. Trigger immediately on initial page load
 triggerDelay();
 
-// 2. Listen for messages from the background script for in-page URL changes
+// 2. Listen for messages from background.js (for URL changes in SPAs like YouTube)
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === "url_changed") {
+  if (request.action === "trigger_delay") {
+    triggerDelay();
+  }
+});
+
+// 3. NEW: Trigger when the user switches back to this tab
+document.addEventListener("visibilitychange", () => {
+  // Check if the tab just became visible to the user
+  if (document.visibilityState === "visible") {
     triggerDelay();
   }
 });
